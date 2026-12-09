@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pond Ecosystem Lab — Water Pollution Simulator</title>
+<style>
+:root{--ink:#18333b;--muted:#5b747a;--teal:#167b83;--line:#d8e5e3;--panel:#f4f8f7;--green:#2e8053;--amber:#bd8424;--red:#bd5148}
+*{box-sizing:border-box}body{margin:0;background:#edf4f2;color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 18px 42px}.hero{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:18px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;margin:5px 0 8px}.eyebrow{color:var(--teal);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.sub{color:var(--muted);max-width:680px;margin:0}.tag{background:#dcefeb;color:#17645e;padding:7px 11px;border-radius:99px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 18px #1b4a4410}
+h2{font-size:1.15rem;margin:0 0 12px}.pond-wrap{background:#e9f1e8;border-radius:14px;padding:10px}.pond{width:100%;display:block;height:auto}.caption{font-size:.78rem;color:var(--muted);margin:8px 2px 0}
+.control{padding:13px 0;border-top:1px solid var(--line)}.control:first-of-type{border-top:0}.control-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}.control p{font-size:.82rem;color:var(--muted);margin:5px 0 9px}
+input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:.72rem}
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.metric{background:var(--panel);border-radius:12px;padding:12px}.metric span{display:block;color:var(--muted);font-size:.77rem}.metric strong{font-size:1.65rem;display:block;margin:2px 0}.metric small{font-size:.72rem;color:var(--muted)}
+.status{margin-top:14px;padding:12px;border-radius:12px;background:#e5f2e9;font-weight:750}.status.warn{background:#fff2d9}.status.bad{background:#fbe7e4}
+.bar{height:10px;background:#e6ecea;border-radius:99px;overflow:hidden;margin-top:8px}.bar>div{height:100%;width:0;background:var(--green);transition:width .2s,background .2s}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--teal);color:white}button.secondary{background:#e8f0ef;color:var(--ink)}button:hover{filter:brightness(.96)}
+.button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:.8rem;color:var(--muted);margin:12px 0 0}.tasks{margin-top:18px}.tasks ol{padding-left:22px;margin-bottom:0}.tasks li{margin:8px 0}.model-note{font-size:.8rem;color:var(--muted);border-left:3px solid #9bbfba;padding-left:11px;margin-top:14px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.hero{display:block}.tag{display:inline-block;margin-top:12px}}
+@media print{body{background:white}.panel{box-shadow:none;break-inside:avoid}button{display:none}.layout{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div><div class="eyebrow">Interactive science investigation</div>
+      <h1>Pond Ecosystem Lab</h1>
+      <p class="sub">How do fertilizer runoff, acid rain and road salt affect a freshwater pond? Change one factor at a time, observe the pond, and compare the water-quality indicators.</p>
+    </div>
+    <div class="tag">Grade 9 Science</div>
+  </header>
+
+  <section class="layout">
+    <article class="panel">
+      <h2>Your pond</h2>
+      <div class="pond-wrap">
+        <svg class="pond" viewBox="0 0 620 390" role="img" aria-label="Illustrated pond showing water, fish, algae and aquatic plants">
+          <defs>
+            <clipPath id="waterClip"><ellipse cx="310" cy="190" rx="285" ry="145"/></clipPath>
+            <linearGradient id="water" x2="0" y2="1"><stop stop-color="#91d3d5"/><stop offset="1" stop-color="#398e9b"/></linearGradient>
+          </defs>
+          <rect width="620" height="390" rx="16" fill="#e7efd9"/>
+          <path d="M0 275 Q110 235 220 272 T440 265 T620 270 V390 H0Z" fill="#b7aa7e"/>
+          <ellipse cx="310" cy="190" rx="294" ry="154" fill="#548c68"/>
+          <ellipse cx="310" cy="185" rx="285" ry="145" fill="url(#water)" id="waterFill"/>
+          <g clip-path="url(#waterClip)">
+            <g id="algaeLayer" opacity=".08" fill="#4d8b43">
+              <ellipse cx="110" cy="130" rx="42" ry="19"/><ellipse cx="225" cy="215" rx="55" ry="20"/>
+              <ellipse cx="365" cy="125" rx="64" ry="25"/><ellipse cx="490" cy="205" rx="52" ry="24"/>
+              <ellipse cx="315" cy="270" rx="75" ry="18"/><ellipse cx="160" cy="260" rx="38" ry="16"/>
+            </g>
+            <path d="M35 170 Q130 145 225 169 T415 165 T600 155" fill="none" stroke="#d8f4ee" stroke-width="5" opacity=".55"/>
+            <path d="M40 225 Q145 204 245 225 T440 218 T590 220" fill="none" stroke="#d8f4ee" stroke-width="3" opacity=".35"/>
+            <g id="fishGroup" fill="#eaa34e" stroke="#a96535" stroke-width="2">
+              <g transform="translate(205 170)"><ellipse rx="31" ry="15"/><path d="M-28 0l-22 -17v34z"/><path d="M-4 -12l9 -13 12 14" fill="#d98a40"/><circle cx="18" cy="-3" r="3" fill="#243b39" stroke="none"/></g>
+              <g transform="translate(410 225) scale(.8)"><ellipse rx="31" ry="15"/><path d="M-28 0l-22 -17v34z"/><circle cx="18" cy="-3" r="3" fill="#243b39" stroke="none"/></g>
+              <g transform="translate(330 115) scale(.62)"><ellipse rx="31" ry="15"/><path d="M-28 0l-22 -17v34z"/><circle cx="18" cy="-3" r="3" fill="#243b39" stroke="none"/></g>
+            </g>
+            <g id="bubbleGroup" fill="#e5fbf7" opacity=".65">
+              <circle cx="120" cy="195" r="5"/><circle cx="135" cy="176" r="3"/><circle cx="470" cy="150" r="4"/><circle cx="485" cy="130" r="2.5"/>
+            </g>
+          </g>
+          <g id="plants" stroke="#267343" stroke-width="8" stroke-linecap="round" fill="none">
+            <path d="M65 330Q55 270 42 250M65 330Q85 270 105 250M65 330L65 245"/>
+            <path d="M135 335Q120 280 112 265M135 335Q153 275 175 255M135 335L137 260"/>
+            <path d="M495 335Q485 280 465 260M495 335Q515 275 535 255M495 335L497 250"/>
+            <path d="M555 335Q540 285 530 270M555 335Q575 285 592 260M555 335L557 255"/>
+          </g>
+          <g fill="#3f8c50"><ellipse cx="48" cy="252" rx="17" ry="8" transform="rotate(35 48 252)"/><ellipse cx="104" cy="250" rx="17" ry="8" transform="rotate(-35 104 250)"/><ellipse cx="465" cy="260" rx="17" ry="8" transform="rotate(35 465 260)"/><ellipse cx="535" cy="255" rx="17" ry="8" transform="rotate(-35 535 255)"/></g>
+          <text x="310" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#355c49">FRESHWATER POND</text>
+          <text x="310" y="372" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">Aquatic plants • Fish • Algae</text>
+        </svg>
+      </div>
+      <p class="caption">The illustration changes as pollution levels change. It is a teaching model, not a photograph or a scale drawing.</p>
+      <div class="readouts">
+        <div class="metric"><span>Water pH</span><strong id="ph">7.5</strong><small>Starting pH: 7.5</small></div>
+        <div class="metric"><span>Dissolved salt</span><strong id="salinity">0.00 g/L</strong><small>Illustrative salinity</small></div>
+        <div class="metric"><span>Dissolved oxygen</span><strong id="oxygen">9.0 mg/L</strong><small>Model estimate</small></div>
+        <div class="metric"><span>Algal coverage</span><strong id="algae">7%</strong><small>Illustrative surface coverage</small></div>
+      </div>
+      <div class="status" id="status">Healthy ecosystem</div>
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-top:12px"><b>Overall ecosystem stress</b><b id="stressLabel">0 / 100</b></div>
+      <div class="bar"><div id="stressBar"></div></div>
+      <div class="button-row"><button class="secondary" id="reset">↺ Reset pond</button><button class="secondary" onclick="window.print()">Print results</button></div>
+    </article>
+
+    <article class="panel">
+      <h2>Change the pond conditions</h2>
+      <div class="control">
+        <div class="control-head"><label for="fertilizer">1. Plant fertilizer</label><output id="fertilizerOut">0%</output></div>
+        <p>Nitrates and phosphates entering the pond from lawns or agricultural land.</p>
+        <input id="fertilizer" type="range" min="0" max="100" value="0">
+        <div class="range-labels"><span>No added fertilizer</span><span>High input</span></div>
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="acid">2. Acid rain (sulfuric acid)</label><output id="acidOut">0%</output></div>
+        <p>Acid deposition entering the pond and lowering its pH.</p>
+        <input id="acid" type="range" min="0" max="100" value="0">
+        <div class="range-labels"><span>No added acid</span><span>High input</span></div>
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="salt">3. Road salt runoff (NaCl)</label><output id="saltOut">0%</output></div>
+        <p>Sodium chloride washing from roads and sidewalks into freshwater.</p>
+        <input id="salt" type="range" min="0" max="100" value="0">
+        <div class="range-labels"><span>No added salt</span><span>High input</span></div>
+      </div>
+      <div class="model-note"><b>How to use:</b> Move one slider at a time, watch the pond and record the indicators. Press Reset pond before testing another pollutant. You can also test combined pollution.</div>
+    </article>
+  </section>
+
+  <section class="panel tasks">
+    <h2>Student investigation challenges</h2>
+    <ol>
+      <li><b>Control:</b> Start with a clean pond. Record all four water-quality indicators.</li>
+      <li><b>Fertilizer:</b> Set fertilizer to 75%. What happens to algae and dissolved oxygen?</li>
+      <li><b>Acid rain:</b> Reset. Set acid to 60%. What happens to pH? Why could this affect aquatic organisms?</li>
+      <li><b>Road salt:</b> Reset. Set salt to 75%. What has changed? Why might freshwater organisms be affected?</li>
+      <li><b>Combined pollution:</b> Set all three sliders to 40%. Compare the results with your individual tests.</li>
+      <li><b>Conclusion:</b> Which pollutant had the greatest impact in this model? Support your answer with data.</li>
+    </ol>
+    <p class="model-note"><b>Teacher note — simplified model:</b> The displayed values are illustrative, not chemically calibrated predictions. Real pond pH depends on alkalinity and buffering; dissolved oxygen depends on temperature, photosynthesis and decomposition; and salt tolerance varies among species. The combined stress score is an explanatory index, not a scientific toxicity measure. Sulfuric acid is one contributor to acid deposition; real acid rain can also contain nitric acid.</p>
+  </section>
+</main>
+<script>
+const ids=["fertilizer","acid","salt"];
+const $=id=>document.getElementById(id);
+function update(){
+  const f=+$("fertilizer").value,a=+$("acid").value,s=+$("salt").value;
+  ids.forEach(id=>$(id+"Out").textContent=$(id).value+"%");
+  // Deliberately simplified classroom relationships; not a predictive water-quality model.
+  const ph=Math.max(2.5,7.5-a*.045);
+  const sal=s*.05;
+  const oxygen=Math.max(2.5,9-f*.065);
+  const algae=Math.min(90,7+f*.76);
+  const stress=Math.min(100,f*.35+a*.35+s*.30);
+  $("ph").textContent=ph.toFixed(1);
+  $("salinity").textContent=sal.toFixed(2)+" g/L";
+  $("oxygen").textContent=oxygen.toFixed(1)+" mg/L";
+  $("algae").textContent=Math.round(algae)+"%";
+  $("stressLabel").textContent=Math.round(stress)+" / 100";
+  $("stressBar").style.width=stress+"%";
+  const status=$("status");
+  if(stress<20){status.textContent="Healthy ecosystem";status.className="status";$("stressBar").style.background="#2e8053"}
+  else if(stress<45){status.textContent="Some ecological stress";status.className="status warn";$("stressBar").style.background="#bd8424"}
+  else if(stress<70){status.textContent="Significant ecosystem stress";status.className="status warn";$("stressBar").style.background="#bd8424"}
+  else{status.textContent="Severely stressed ecosystem";status.className="status bad";$("stressBar").style.background="#bd5148"}
+  $("algaeLayer").style.opacity=(.04+f/125).toString();
+  $("waterFill").setAttribute("fill",f>65?"#82a78b":f>30?"#79b5aa":"url(#water)");
+  $("fishGroup").style.opacity=Math.max(.12,1-stress/115);
+  $("plants").style.opacity=Math.max(.2,1-a/140-s/180);
+}
+ids.forEach(id=>$(id).addEventListener("input",update));
+$("reset").addEventListener("click",()=>{ids.forEach(id=>$(id).value=0);update()});
+update();
+</script>
+</body>
+</html>
